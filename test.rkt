@@ -49,5 +49,5 @@
 
 ; meaning
 'meaning
-(my-eval '((delta (e r k t) (meaning (car e) r k)) (list 1 2 3)) r0 k0 m0)
-(my-eval '((delta (e r k t) (meaning (car e) r (lambda (x) x))) (list 1 2 3)) r0 k0 m0)
+(my-eval '((delta (e r k t) (meaning (car e) r k t)) (list 1 2 3)) r0 k0 m0)
+(my-eval '((delta (e r k t) (meaning (car e) r (lambda (x) x) t)) (list 1 2 3)) r0 k0 m0)

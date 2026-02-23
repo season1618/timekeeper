@@ -69,11 +69,13 @@
          m_def))
 
 (define (meaning e* r1 k1 m1)
-  (let ((e (car e*)) (r (cadr e*)) (k (caddr e*)))
+  (let ((e (car e*)) (r (cadr e*)) (k (caddr e*)) (t (cadddr e*)))
        (my-eval e r1 (lambda (a m1)
        (my-eval r r1 (lambda (b m1)
        (my-eval k r1 (lambda (c m1)
-       (my-eval (exp-down a) (env-down b) (cont-down c) (s-cons (cons r1 k1) m1))) m1)) m1)) m1)))
+       (my-eval t r1 (lambda (t m1)
+       (sleep (max 0 (- t (time))))
+       (my-eval (exp-down a) (env-down b) (cont-down c) (s-cons (cons r1 k1) m1))) m1)) m1)) m1)) m1)))
 
 ; reify
 (define (exp-up* e*) (map exp-up e*))

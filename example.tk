@@ -27,6 +27,22 @@
                   ))))
          ))
 
-(time)
+; evaluate the expression at specified time
+(define eval-at
+  (delta (e r k t)
+         (meaning (car e) r (lambda (t_)
+         (meaning (cadr e) r k t_)) t)
+         ))
 
+; evaluate the expression after specified time
+(define eval-after
+  (delta (e r k t)
+         (meaning (car e) r (lambda (dt)
+         (meaning (cadr e) r k (+ t dt))) t)
+         ))
+
+; example
+(time)
 (time-eval (sum 100))
+(eval-at (+ (time) 3) (list 1 2 3))
+(eval-after 3 (list 1 2 3))
