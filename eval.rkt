@@ -56,7 +56,7 @@
   (k_def (lambda (e* r_app k_app m_app)
            (let ((r1 (car (s-car m_def))) (k1 (cdr (s-car m_app))) (m1 (s-cdr m_app))) ; environment at the level above the definition
              (my-eval (cadr a)
-                      (extend* r1 (car a) (list (exp-up* e*) (env-up r_app) (cont-up k_app)))
+                      (extend* r1 (car a) (list (exp-up* e*) (env-up r_app) (cont-up k_app) (time)))
                       k1 m1)))
          m_def))
 
@@ -64,7 +64,7 @@
   (k_def (lambda (e* r_app k_app m_app)
            (let ((r1 (car (s-car m_app))) (k1 (cdr (s-car m_app))) (m1 (s-cdr m_app))) ; environment at the level above the application
              (my-eval (cadr a)
-                      (extend* r1 (car a) (list (exp-up* e*) (env-up r_app) (cont-up k_app)))
+                      (extend* r1 (car a) (list (exp-up* e*) (env-up r_app) (cont-up k_app) (time)))
                       k1 m1)))
          m_def))
 

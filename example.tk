@@ -1,0 +1,32 @@
+(define if
+  (delta (e r k t)
+         (meaning (car e) r (lambda (v)
+           (meaning (ef v (cadr e) (caddr e)) r k)))))
+
+(define Z
+  (lambda (f)
+    ((lambda (x) (f (lambda (y) ((x x) y))))
+       (lambda (x) (f (lambda (y) ((x x) y)))))
+    ))
+
+(define sum
+  (Z (lambda (f)
+       (lambda (n) (if (= n 0) 0 (+ (f (- n 1)) n)))
+       )))
+
+; current time [sec]
+(define time
+  (delta (e r k t) (k t)))
+
+; evaluation result of given expression and its execution time
+(define time-eval
+  (delta (e r k t1)
+         (meaning (car e) r (lambda (v)
+         (k (cons v
+                  ((lambda (t2) (- t2 t1)) ((delta (e r k t) (k t))))
+                  ))))
+         ))
+
+(time)
+
+(time-eval (sum 100))

@@ -33,22 +33,21 @@
 
 ; gamma
 'gamma
-(my-eval '((gamma (e r k) e) 1 2 3) r0 k0 m0)
-(my-eval '((gamma (e r k) ((r 'list) 1 2 3))) r0 k0 m0)
-(my-eval '((gamma (e r k) ((r (car (list 'list))) 1 2 3))) r0 k0 m0)
-(my-eval '((gamma (e r k) (k e)) 1 2 3) r0 k0 m0)
-(my-eval '((gamma (e r k) (k (list 1 2 3)))) r0 k0 m0)
+(my-eval '((gamma (e r k t) e) 1 2 3) r0 k0 m0)
+(my-eval '((gamma (e r k t) ((r 'list) 1 2 3))) r0 k0 m0)
+(my-eval '((gamma (e r k t) ((r (car (list 'list))) 1 2 3))) r0 k0 m0)
+(my-eval '((gamma (e r k t) (k e)) 1 2 3) r0 k0 m0)
+(my-eval '((gamma (e r k t) (k (list 1 2 3)))) r0 k0 m0)
 
 ; delta
 'delta
-(my-eval '((delta (e r k) e) 1 2 3) r0 k0 m0)
-(my-eval '(quote (1 2 3)) r0 k0 m0)
-(my-eval '((delta (e r k) ((r 'list) 1 2 3))) r0 k0 m0)
-(my-eval '((delta (e r k) ((r (car (list 'list))) 1 2 3))) r0 k0 m0)
-(my-eval '((delta (e r k) (k e)) 1 2 3) r0 k0 m0)
-(my-eval '((delta (e r k) (k (list 1 2 3)))) r0 k0 m0)
+(my-eval '((delta (e r k t) e) 1 2 3) r0 k0 m0)
+(my-eval '((delta (e r k t) ((r 'list) 1 2 3))) r0 k0 m0)
+(my-eval '((delta (e r k t) ((r (car (list 'list))) 1 2 3))) r0 k0 m0)
+(my-eval '((delta (e r k t) (k e)) 1 2 3) r0 k0 m0)
+(my-eval '((delta (e r k t) (k (list 1 2 3)))) r0 k0 m0)
 
 ; meaning
 'meaning
-(my-eval '((delta (e r k) (meaning (car e) r k)) (list 1 2 3)) r0 k0 m0)
-(my-eval '((delta (e r k) (meaning (car e) r (lambda (x) x))) (list 1 2 3)) r0 k0 m0)
+(my-eval '((delta (e r k t) (meaning (car e) r k)) (list 1 2 3)) r0 k0 m0)
+(my-eval '((delta (e r k t) (meaning (car e) r (lambda (x) x))) (list 1 2 3)) r0 k0 m0)
