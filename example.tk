@@ -1,7 +1,7 @@
 (define if
   (delta (e r k t)
          (meaning (car e) r (lambda (v)
-           (meaning (ef v (cadr e) (caddr e)) r k)))))
+           (meaning (ef v (cadr e) (caddr e)) r k t)) t)))
 
 (define Z
   (lambda (f)
@@ -24,7 +24,7 @@
          (meaning (car e) r (lambda (v)
          (k (cons v
                   ((lambda (t2) (- t2 t1)) ((delta (e r k t) (k t))))
-                  ))))
+                  ))) t1)
          ))
 
 ; evaluate the expression at specified time
