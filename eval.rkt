@@ -77,6 +77,11 @@
        (sleep (max 0 (- t (time))))
        (my-eval (exp-down a) (env-down b) (cont-down c) (s-cons (cons r1 k1) m1))) m1)) m1)) m1)) m1)))
 
+(define (par e* r k m)
+  (for ([e e*])
+    (thread (lambda () (my-eval e r k m))))
+  )
+
 ; reify
 (define (exp-up* e*) (map exp-up e*))
 (define (exp-up  e) e)
@@ -151,6 +156,7 @@
          (cons 'gamma gamma)
          (cons 'delta delta)
          (cons 'meaning meaning)
+         (cons 'par par)
          )
    (map (lambda (x) (cons (car x) (scheme-to-blond (cdr x)))) scheme-fun-table)
    ))

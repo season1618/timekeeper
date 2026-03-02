@@ -8,7 +8,7 @@
   (define (set-env! env) (set! repl-env env))
   (define (define_ a r k m)
     (my-eval (cadr a) r (lambda (v m)
-    (set-env! (extend repl-env (car a) v))
+    (set-env! (extend r (car a) v))
     (k (car a)
     m)) m))
   (set-env! (extend* repl-env

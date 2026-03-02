@@ -35,14 +35,23 @@
          ))
 
 ; evaluate the expression after specified time
-(define eval-after
+(define eval-after-block
   (delta (e r k t)
          (meaning (car e) r (lambda (dt)
          (meaning (cadr e) r k (+ t dt))) t)
+         ))
+
+(define eval-after-nonblock
+  (delta (e r k t)
+         (meaning (car e) r (lambda (dt)
+         (par (meaning ''() r k t)
+              (meaning (cadr e) r (lambda (x) x) (+ t dt))
+              )) t)
          ))
 
 ; example
 (time)
 (time-eval (sum 100))
 (eval-at (+ (time) 3) (list 1 2 3))
-(eval-after 3 (list 1 2 3))
+(eval-after-block 3 (list 1 2 3))
+(eval-after-nonblock 3 (println (list 1 2 3)))
