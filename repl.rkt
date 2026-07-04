@@ -5,26 +5,18 @@
 
 (define (repl-env-cont level)
   (define repl-env init-env)
-  (define (set-env! env) (set! repl-env env))
-  (define (define_ a r k m)
-    (my-eval (cadr a) r (lambda (v m)
-    (set-env! (extend r (car a) v))
-    (k (car a)
-    m)) m))
-  (set-env! (extend* repl-env
-                    (list 'set-env! 'define)
-                    (list (scheme-to-blond (lambda (reified-env) (set-env! (cdr reified-env)))) define_)
-                    ))
 
-  (define (repl-cont iter)
+  (define (repl-cont env iter)
     (lambda (v m)
       (printf "~a-~a: ~a\n" level iter v)
       (printf "~a-~a> " level (+ iter 1))
-      (let ((e (read)))
-        (my-eval e repl-env (repl-cont (+ iter 1)) m))
-      ))
+      (match (read)
+        [(list 'define x e) (my-eval e env (lambda (v m)
+                            ((repl-cont (extend env x v) (+ iter 1)) x m)) m)]
+        [e                  (my-eval e env (repl-cont env (+ iter 1)) m)]
+        )))
 
-  (cons repl-env (repl-cont 0))
+  (cons repl-env (repl-cont repl-env 0))
   )
 
 (define (repl-mcont level)
