@@ -3,8 +3,15 @@
          (meaning (car e) r (lambda (v)
            (meaning (ef v (cadr e) (caddr e)) r k t)) t)))
 
+(define int
+  (lambda (a b)
+    (if (> a b) '() (cons a (int (+ a 1) b)))
+  ))
+
 (define sum
-  (lambda (n) (if (= n 0) 0 (+ (sum (- n 1)) n))))
+  (lambda lst
+    (if (null? lst) 0 (+ (car lst) (apply sum (cdr lst))))
+  ))
 
 ; current time [sec]
 (define time
@@ -43,7 +50,7 @@
 
 ; example
 (time)
-(time-eval (sum 100))
+(time-eval (apply sum (int 1 10)))
 (eval-at (+ (time) 3) (list 1 2 3))
 (eval-after-block 3 (list 1 2 3))
 (eval-after-nonblock 3 (println (list 1 2 3)))

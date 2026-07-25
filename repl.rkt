@@ -3,9 +3,9 @@
 (require "util.rkt")
 (require "eval.rkt")
 
-(define (Z f)
-  `((lambda (x) (,f (lambda (y) ((x x) y))))
-     (lambda (x) (,f (lambda (y) ((x x) y)))))
+(define (Z F)
+  `((lambda (g) (,F (lambda x (apply (g g) x))))
+     (lambda (g) (,F (lambda x (apply (g g) x)))))
   )
 
 (define (repl-env-cont level)
