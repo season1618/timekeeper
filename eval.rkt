@@ -100,12 +100,9 @@
     (if (eq? x_ x) v (r x_))))
 
 (define (extend* r x* v*)
-  (if (null? x*)
-      r
-      (lambda (x_)
-        (if (eq? x_ (car x*))
-            (car v*)
-            ((extend* r (cdr x*) (cdr v*)) x_)))))
+  (cond [(null?   x*) r]
+        [(symbol? x*) (extend r x* v*)]
+        [else         (extend* (extend* r (car x*) (car v*)) (cdr x*) (cdr v*))]))
 
 (define (extend-reified r x v)
   (env-up (extend (env-down r) x v)))
