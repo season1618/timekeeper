@@ -30,6 +30,11 @@
          (k (cons v (- ((r 'time)) t1)))) t1)
          ))
 
+(define wait
+  (lambda (dt)
+    ((delta (e r k t) (meaning ''() r k (+ t (r 'dt)))))
+  ))
+
 ; evaluate the expression at specified time
 (define eval-at
   (delta ((t1 e) r k t)
