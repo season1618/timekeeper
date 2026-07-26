@@ -76,10 +76,12 @@
        (sleep (max 0 (- t (time))))
        (my-eval (exp-down a) (env-down b) (cont-down c) (s-cons (cons r1 k1) m1))) m1)) m1)) m1)) m1)))
 
+(define (wrap-quote v) `(quote ,v))
+
 (define (apply_ e* r k m)
   (my-eval (car e*) r (lambda (f m)
-  (my-eval (cadr e*) r (lambda (e* m)
-  (my-apply f e* r k m)) m)) m)
+  (my-eval (cadr e*) r (lambda (v* m)
+  (my-apply f (map wrap-quote v*) r k m)) m)) m)
   )
 
 (define (par e* r k m)
