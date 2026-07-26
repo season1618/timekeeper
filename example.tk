@@ -23,34 +23,32 @@
 (define time
   (delta (e r k t) (k t)))
 
-; evaluation result of given expression and its execution time
+; evaluate e, then return the result and its execution time
 (define time-eval
-  (delta (e r k t1)
-         (meaning (car e) r (lambda (v)
-         (k (cons v
-                  ((lambda (t2) (- t2 t1)) ((delta (e r k t) (k t))))
-                  ))) t1)
+  (delta ((e) r k t1)
+         (meaning e r (lambda (v)
+         (k (cons v (- ((r 'time)) t1)))) t1)
          ))
 
 ; evaluate the expression at specified time
 (define eval-at
-  (delta (e r k t)
-         (meaning (car e) r (lambda (t_)
-         (meaning (cadr e) r k t_)) t)
+  (delta ((t1 e) r k t)
+         (meaning t1 r (lambda (t1)
+         (meaning e r k t1)) t)
          ))
 
 ; evaluate the expression after specified time
 (define eval-after-block
-  (delta (e r k t)
-         (meaning (car e) r (lambda (dt)
-         (meaning (cadr e) r k (+ t dt))) t)
+  (delta ((dt e) r k t)
+         (meaning dt r (lambda (dt)
+         (meaning e r k (+ t dt))) t)
          ))
 
 (define eval-after-nonblock
-  (delta (e r k t)
-         (meaning (car e) r (lambda (dt)
-         (par (meaning ''() r k t)
-              (meaning (cadr e) r id (+ t dt))
+  (delta ((dt e) r k t)
+         (meaning dt r (lambda (dt)
+         (par (meaning ''() r k  t)
+              (meaning e    r id (+ t dt))
               )) t)
          ))
 
