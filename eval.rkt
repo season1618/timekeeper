@@ -132,10 +132,13 @@
   (lambda (e* r k m) (my-eval* e* r (lambda (v* m) (k (apply f v*) m)) m)))
 
 (define scheme-fun-table
-  (list (cons 'cons cons)
-        (cons 'car  car )
-        (cons 'cdr  cdr )
+  (list (cons 'cons  cons )
+        (cons 'car   car  )
+        (cons 'cdr   cdr  )
+        (cons 'caar  caar )
         (cons 'cadr  cadr )
+        (cons 'cdar  cdar )
+        (cons 'cadar cadar)
         (cons 'caddr caddr)
         (cons 'list list)
         (cons 'null? null?)

@@ -1,7 +1,13 @@
 (define if
-  (delta (e r k t)
-         (meaning (car e) r (lambda (v)
-           (meaning (ef v (cadr e) (caddr e)) r k t)) t)))
+  (delta ((e1 e2 e3) r k t)
+         (meaning e1 r (lambda (v)
+           (meaning (ef v e2 e3) r k t)) t)))
+
+(define let
+  (delta (((x e1) e2) r k t)
+    (meaning e1 r (lambda (v)
+    (meaning e2 (extend r x v) k t)) t)
+  ))
 
 (define int
   (lambda (a b)
@@ -48,9 +54,21 @@
               )) t)
          ))
 
+(define eval-after
+  (lambda (dt e)
+    ((delta (_ r k t) (meaning (r 'e) r k (+ t (r 'dt)))))
+  ))
+
+; evaluate periodically
+(define eval-per
+  (lambda (dt e)
+    ((lambda (_) (eval-per dt e)) (eval-after dt e))
+  ))
+
 ; example
 (time)
 (time-eval (apply sum (int 1 100)))
 (eval-at (+ (time) 3) (list 1 2 3))
 (eval-after-block 3 (list 1 2 3))
 (eval-after-nonblock 3 (println (list 1 2 3)))
+(eval-per 1 '(println "tick"))
