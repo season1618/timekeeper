@@ -6,6 +6,7 @@
          scheme-to-blond
          extend
          extend*
+         id
          init-env
          init-cont
          init-mcont
@@ -31,13 +32,11 @@
           (k (cons v v*) m)) m)) m)))
 
 (define (my-apply f a r k m)
-  (cond
-    ((and (pair? f) (eq? (car f) 'env ))
-       (my-eval (car a) r (lambda (x m)
-       (my-eval x (env-down f) k
-       m)) m))
-    ((and (pair? f) (eq? (car f) 'cont)) (my-eval (car a) r (cont-down f) m)) ; jumpy
-    (else           (f a r k m))
+  (match f
+    [(cons 'env  f) (my-eval (car a) r (lambda (x m)
+                    (my-eval x f k m)) m)]
+    [(cons 'cont f) (my-eval (car a) r f m)] ; jumpy
+    [else           (f a r k m)]
     ))
 
 (define (quote_ a r k m)
@@ -125,6 +124,8 @@
             (env x (cdr table)))))
   (lambda (x) (env x table)))
 
+(define id (lambda (x) x))
+
 (define (scheme-to-blond f)
   (lambda (e* r k m) (my-eval* e* r (lambda (v* m) (k (apply f v*) m)) m)))
 
@@ -151,6 +152,7 @@
         (cons 'printf  printf )
         (cons 'extend  extend-reified )
         (cons 'extend* extend-reified*)
+        (cons 'id      id)
         ))
 
 (define blond-fun-table

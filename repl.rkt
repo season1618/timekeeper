@@ -16,9 +16,9 @@
       (printf "~a-~a: ~a\n" level iter v)
       (printf "~a-~a> " level (+ iter 1))
       (match (read)
-        [(list 'define x e) (my-eval (Z `(lambda (,x) ,e)) env (lambda (v m)
-                            ((repl-cont (extend env x v) (+ iter 1)) x m)) m)]
-        [e                  (my-eval e env (repl-cont env (+ iter 1)) m)]
+        [`(define ,x ,e) (my-eval (Z `(lambda (,x) ,e)) env (lambda (v m)
+                         ((repl-cont (extend env x v) (+ iter 1)) x m)) m)]
+        [e               (my-eval e env (repl-cont env (+ iter 1)) m)]
         )))
 
   (cons repl-env (repl-cont repl-env 0))
