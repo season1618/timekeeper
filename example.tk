@@ -75,6 +75,13 @@
                  (lambda (a b) (k (cons a b)))
     )))
 
+(define con-or
+  (delta (e r k t)
+    (meaning-or t '1 r
+                t '2 r
+                k
+    )))
+
 ; example
 (time)
 (time-eval (apply sum (int 1 100)))
