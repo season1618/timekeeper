@@ -20,8 +20,9 @@
   (cond
     ((const?  e) (k e m))
     ((symbol? e) (k (r e) m))
-    (else        (my-eval (car e) r (lambda (f m)
+    ((pair?   e) (my-eval (car e) r (lambda (f m)
                  (my-apply f (cdr e) r k m)) m))
+    (else        (printf "invalid expression ~a\n" e))
     ))
 
 (define (my-eval* e* r k m)
@@ -81,7 +82,7 @@
         (let [(th1 (thread (lambda () (meaning (list e1 r1 'id t1) R (lambda (x m) x) M)) #:keep 'results))
               (th2 (thread (lambda () (meaning (list e2 r2 'id t2) R (lambda (x m) x) M)) #:keep 'results))]
              (my-eval k R (lambda (k M)
-             (my-apply k (list (thread-wait th1) (thread-wait th2)) R K M)
+             (my-apply k (list (wrap-quote (thread-wait th1)) (wrap-quote (thread-wait th2))) R K M)
              ) M)
         )))
 
@@ -90,7 +91,7 @@
         (let [(th1 (thread (lambda () (meaning (list e1 r1 'id t1) R (lambda (x m) x) M)) #:keep 'results))
               (th2 (thread (lambda () (meaning (list e2 r2 'id t2) R (lambda (x m) x) M)) #:keep 'results))]
              (my-eval k R (lambda (k M)
-             (my-apply k (list (thread-wait (sync th1 th2))) R K M)
+             (my-apply k (list (wrap-quote (thread-wait (sync th1 th2)))) R K M)
              ) M)
         )))
 
