@@ -76,6 +76,15 @@
        (sleep (max 0 (- t (time))))
        (my-eval (exp-down a) (env-down b) (cont-down c) (s-cons (cons r1 k1) m1))) m1)) m1)) m1)) m1)))
 
+(define (meaning-and e* R K M)
+  (match-let [((list t1 e1 r1 t2 e2 r2 k) e*)]
+        (let [(th1 (thread (lambda () (meaning (list e1 r1 'id t1) R (lambda (x m) x) M)) #:keep 'results))
+              (th2 (thread (lambda () (meaning (list e2 r2 'id t2) R (lambda (x m) x) M)) #:keep 'results))]
+             (my-eval k R (lambda (k M)
+             (my-apply k (list (thread-wait th1) (thread-wait th2)) R K M)
+             ) M)
+        )))
+
 (define (wrap-quote v) `(quote ,v))
 
 (define (apply_ e* r k m)
@@ -167,6 +176,7 @@
          (cons 'gamma gamma)
          (cons 'delta delta)
          (cons 'meaning meaning)
+         (cons 'meaning-and meaning-and)
          (cons 'apply apply_)
          (cons 'par par)
          )

@@ -68,6 +68,13 @@
     ((lambda (_) (eval-per dt e)) (eval-after dt e))
   ))
 
+(define con-and
+  (delta (e r k t)
+    (meaning-and t '1 r
+                 t '2 r
+                 (lambda (a b) (k (cons a b)))
+    )))
+
 ; example
 (time)
 (time-eval (apply sum (int 1 100)))
