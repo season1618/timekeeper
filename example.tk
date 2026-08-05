@@ -82,6 +82,25 @@
                 k
     )))
 
+(define eval-until
+  (lambda (tf f v)
+    ((delta (_ r k ti)
+      (meaning-or (r 'tf) ''()          r
+                  ti      '(list (f v)) r
+                  k
+      )))
+  ))
+
+(define eval-until*
+  (lambda (tf f v0)
+    (let (v1 (eval-until tf f v0))
+    (let (_  (println v0))
+         (if (null? v1) v0 (eval-until* tf f (car v1))))
+    )
+  ))
+
+(eval-until* (+ (time) 1) (lambda (x) (+ x 1)) 0)
+
 ; example
 (time)
 (time-eval (apply sum (int 1 100)))

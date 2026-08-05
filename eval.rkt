@@ -74,8 +74,12 @@
        (my-eval r r1 (lambda (b m1)
        (my-eval k r1 (lambda (c m1)
        (my-eval t r1 (lambda (t m1)
-       (sleep (max 0 (- t (time))))
-       (my-eval (exp-down a) (env-down b) (cont-down c) (s-cons (cons r1 k1) m1))) m1)) m1)) m1)) m1)))
+       (define t0 (time))
+       (if (>= t0 t)
+        (my-eval (exp-down a) (env-down b) (cont-down c) (s-cons (cons r1 k1) m1))
+        (begin (sleep (- t t0))
+               (my-eval (exp-down a) (env-down b) (cont-down c) (s-cons (cons r1 k1) m1)))
+       )) m1)) m1)) m1)) m1)))
 
 (define (meaning-and e* R K M)
   (match-let [((list t1 e1 r1 t2 e2 r2 k) e*)]
@@ -91,7 +95,10 @@
         (let [(th1 (thread (lambda () (meaning (list e1 r1 'id t1) R (lambda (x m) x) M)) #:keep 'results))
               (th2 (thread (lambda () (meaning (list e2 r2 'id t2) R (lambda (x m) x) M)) #:keep 'results))]
              (my-eval k R (lambda (k M)
-             (my-apply k (list (wrap-quote (thread-wait (sync th1 th2)))) R K M)
+             (sleep 0.1)
+             (define th (sync th1 th2))
+             (kill-thread (if (eq? th th1) th2 th1))
+             (my-apply k (list (wrap-quote (thread-wait th))) R K M)
              ) M)
         )))
 
