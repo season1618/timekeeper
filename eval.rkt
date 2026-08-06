@@ -94,7 +94,7 @@
         (let ([th1 (thread (lambda () (meaning (list e1 r1 'id t1) R (lambda (x m) x) M)) #:keep 'results)]
               [th2 (thread (lambda () (meaning (list e2 r2 'id t2) R (lambda (x m) x) M)) #:keep 'results)])
              (tk-eval k R (lambda (k M)
-             (sleep 0.1)
+             (sleep 0.01)
              (define th (sync th1 th2))
              (kill-thread (if (eq? th th1) th2 th1))
              (tk-apply k (list (wrap-quote (thread-wait th))) R K M)

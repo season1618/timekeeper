@@ -82,7 +82,7 @@
                 k
     )))
 
-(define eval-until
+(define apply-until?
   (lambda (tf f v)
     ((delta (_ r k ti)
       (meaning-or (r 'tf) ''()          r
@@ -91,15 +91,20 @@
       )))
   ))
 
-(define eval-until*
+(define apply-until*
   (lambda (tf f v0)
-    (let (v1 (eval-until tf f v0))
+    (let (v1 (apply-until? tf f v0))
     (let (_  (println v0))
-         (if (null? v1) v0 (eval-until* tf f (car v1))))
+         (if (null? v1) v0 (apply-until* tf f (car v1))))
     )
   ))
 
-(eval-until* (+ (time) 1) (lambda (x) (+ x 1)) 0)
+(define apply-within*
+  (lambda (dt f v0) (apply-until* (+ (time) dt) f v0)))
+
+(apply-within* 1 (lambda (x) (+ x 1)) 0)
+
+(apply-within* 1 (lambda (x) (+ (/ x 2) (/ 1 x))) 2.0)
 
 ; example
 (time)
