@@ -33,21 +33,21 @@
 
 ; gamma
 'gamma
-(tk-eval '((gamma (e r k t) e) 1 2 3) r0 k0 m0)
-(tk-eval '((gamma (e r k t) ((r 'list) 1 2 3))) r0 k0 m0)
-(tk-eval '((gamma (e r k t) ((r (car (list 'list))) 1 2 3))) r0 k0 m0)
-(tk-eval '((gamma (e r k t) (k e)) 1 2 3) r0 k0 m0)
-(tk-eval '((gamma (e r k t) (k (list 1 2 3)))) r0 k0 m0)
+(tk-eval '((gamma (t e r k) e) 1 2 3) r0 k0 m0)
+(tk-eval '((gamma (t e r k) ((r 'list) 1 2 3))) r0 k0 m0)
+(tk-eval '((gamma (t e r k) ((r (car (list 'list))) 1 2 3))) r0 k0 m0)
+(tk-eval '((gamma (t e r k) (k e)) 1 2 3) r0 k0 m0)
+(tk-eval '((gamma (t e r k) (k (list 1 2 3)))) r0 k0 m0)
 
 ; delta
 'delta
-(tk-eval '((delta (e r k t) e) 1 2 3) r0 k0 m0)
-(tk-eval '((delta (e r k t) ((r 'list) 1 2 3))) r0 k0 m0)
-(tk-eval '((delta (e r k t) ((r (car (list 'list))) 1 2 3))) r0 k0 m0)
-(tk-eval '((delta (e r k t) (k e)) 1 2 3) r0 k0 m0)
-(tk-eval '((delta (e r k t) (k (list 1 2 3)))) r0 k0 m0)
+(tk-eval '((delta (t e r k) e) 1 2 3) r0 k0 m0)
+(tk-eval '((delta (t e r k) ((r 'list) 1 2 3))) r0 k0 m0)
+(tk-eval '((delta (t e r k) ((r (car (list 'list))) 1 2 3))) r0 k0 m0)
+(tk-eval '((delta (t e r k) (k e)) 1 2 3) r0 k0 m0)
+(tk-eval '((delta (t e r k) (k (list 1 2 3)))) r0 k0 m0)
 
 ; meaning
 'meaning
-(tk-eval '((delta (e r k t) (meaning (car e) r k t)) (list 1 2 3)) r0 k0 m0)
-(tk-eval '((delta (e r k t) (meaning (car e) r id t)) (list 1 2 3)) r0 k0 m0)
+(tk-eval '((delta (t e r k) (meaning t (car e) r k)) (list 1 2 3)) r0 k0 m0)
+(tk-eval '((delta (t e r k) (meaning t (car e) r id)) (list 1 2 3)) r0 k0 m0)

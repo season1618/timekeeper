@@ -59,25 +59,25 @@
 (define (gamma a r_def k_def m_def)
   (k_def (lambda (e* r_app k_app m_app)
            (let ([r1 (car (s-car m_def))] [k1 (cdr (s-car m_app))] [m1 (s-cdr m_app)]) ; environment at the level above the definition
-             (tk-eval (cadr a)
-                      (extend* r1 (car a) (list (exp-up* e*) (env-up r_app) (cont-up k_app) (time)))
-                      k1 m1)))
+                (tk-eval (cadr a)
+                          (extend* r1 (car a) (list (time) (exp-up* e*) (env-up r_app) (cont-up k_app)))
+                          k1 m1)))
          m_def))
 
 (define (delta a r_def k_def m_def)
   (k_def (lambda (e* r_app k_app m_app)
            (let ([r1 (car (s-car m_app))] [k1 (cdr (s-car m_app))] [m1 (s-cdr m_app)]) ; environment at the level above the application
-             (tk-eval (cadr a)
-                      (extend* r1 (car a) (list (exp-up* e*) (env-up r_app) (cont-up k_app) (time)))
-                      k1 m1)))
+                (tk-eval (cadr a)
+                          (extend* r1 (car a) (list (time) (exp-up* e*) (env-up r_app) (cont-up k_app)))
+                          k1 m1)))
          m_def))
 
 (define (meaning e* r1 k1 m1)
-  (match-let ([(list e r k t) e*])
+  (match-let ([(list t e r k) e*])
+             (tk-eval t r1 (lambda (t m1)
              (tk-eval e r1 (lambda (e m1)
              (tk-eval r r1 (lambda (r m1)
              (tk-eval k r1 (lambda (k m1)
-             (tk-eval t r1 (lambda (t m1)
              (define t0 (time))
              (if (>= t0 t)
                  (tk-eval (exp-down e) (env-down r) (cont-down k) (s-cons (cons r1 k1) m1))
@@ -87,8 +87,8 @@
 
 (define (meaning-and e* R K M)
   (match-let ([(list t1 e1 r1 t2 e2 r2 k) e*])
-        (let ([th1 (thread (lambda () (meaning (list e1 r1 'id t1) R (lambda (x m) x) M)) #:keep 'results)]
-              [th2 (thread (lambda () (meaning (list e2 r2 'id t2) R (lambda (x m) x) M)) #:keep 'results)])
+        (let ([th1 (thread (lambda () (meaning (list t1 e1 r1 'id) R (lambda (x m) x) M)) #:keep 'results)]
+              [th2 (thread (lambda () (meaning (list t2 e2 r2 'id) R (lambda (x m) x) M)) #:keep 'results)])
              (tk-eval k R (lambda (k M)
              (tk-apply k (list (wrap-quote (thread-wait th1)) (wrap-quote (thread-wait th2))) R K M)
              ) M)
@@ -96,8 +96,8 @@
 
 (define (meaning-or e* R K M)
   (match-let ([(list t1 e1 r1 t2 e2 r2 k) e*])
-        (let ([th1 (thread (lambda () (meaning (list e1 r1 'id t1) R (lambda (x m) x) M)) #:keep 'results)]
-              [th2 (thread (lambda () (meaning (list e2 r2 'id t2) R (lambda (x m) x) M)) #:keep 'results)])
+        (let ([th1 (thread (lambda () (meaning (list t1 e1 r1 'id) R (lambda (x m) x) M)) #:keep 'results)]
+              [th2 (thread (lambda () (meaning (list t2 e2 r2 'id) R (lambda (x m) x) M)) #:keep 'results)])
              (tk-eval k R (lambda (k M)
              (sleep 0.01)
              (define th (sync th1 th2))
@@ -107,7 +107,7 @@
         )))
 
 (define (apply_ e* r k m)
-  (tk-eval (car e*) r (lambda (f m)
+  (tk-eval (car  e*) r (lambda (f  m)
   (tk-eval (cadr e*) r (lambda (v* m)
   (tk-apply f (map wrap-quote v*) r k m)) m)) m)
   )

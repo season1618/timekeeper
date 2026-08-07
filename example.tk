@@ -1,65 +1,61 @@
 (define if
-  (delta ((e1 e2 e3) r k t)
-         (meaning e1 r (lambda (v)
-           (meaning (ef v e2 e3) r k t)) t)))
+  (delta (t (e1 e2 e3) r k)
+         (meaning t e1 r (lambda (v)
+         (meaning t (ef v e2 e3) r k)))
+         ))
 
 (define let
-  (delta (((x e1) e2) r k t)
-    (meaning e1 r (lambda (v)
-    (meaning e2 (extend r x v) k t)) t)
-  ))
+  (delta (t ((x e1) e2) r k)
+         (meaning t e1 r (lambda (v)
+         (meaning t e2 (extend r x v) k)))
+         ))
 
 (define int
   (lambda (a b)
     (if (> a b) '() (cons a (int (+ a 1) b)))
   ))
 
-(define sum
-  (lambda lst
-    (if (null? lst) 0 (+ (car lst) (apply sum (cdr lst))))
-  ))
-
 ; current time [sec]
 (define time
-  (delta (e r k t) (k t)))
+  (delta (t e r k) (k t)))
 
 ; evaluate e, then return the result and its execution time
 (define time-eval
-  (delta ((e) r k t1)
-         (meaning e r (lambda (v)
-         (k (cons v (- ((r 'time)) t1)))) t1)
+  (delta (t1 (e) r k)
+         (meaning t1 e r (lambda (v)
+         (k (cons v (- ((r 'time)) t1)))))
          ))
 
 (define wait
   (lambda (dt)
-    ((delta (e r k t) (meaning ''() r k (+ t (r 'dt)))))
+    ((delta (t e r k) (meaning (+ t (r 'dt)) ''() r k)))
   ))
 
 ; evaluate the expression at specified time
 (define eval-at
-  (delta ((t1 e) r k t)
-         (meaning t1 r (lambda (t1)
-         (meaning e r k t1)) t)
+  (delta (t0 (t1 e) r k)
+         (meaning t0 t1 r (lambda (t1)
+         (meaning t1 e  r k)))
          ))
 
 ; evaluate the expression after specified time
 (define eval-after-block
-  (delta ((dt e) r k t)
-         (meaning dt r (lambda (dt)
-         (meaning e r k (+ t dt))) t)
+  (delta (t (dt e) r k)
+         (meaning t        dt r (lambda (dt)
+         (meaning (+ t dt)  e r k)))
          ))
 
 (define eval-after-nonblock
   (delta ((dt e) r k t)
-         (meaning dt r (lambda (dt)
-         (par (meaning ''() r k  t)
-              (meaning e    r id (+ t dt))
-              )) t)
+         (meaning t dt r (lambda (dt)
+         (par (meaning t        ''() r k)
+              (meaning (+ t dt) e    r id)
+              )))
          ))
 
 (define eval-after
   (lambda (dt e)
-    ((delta (_ r k t) (meaning (r 'e) r k (+ t (r 'dt)))))
+    ((delta (t _ r k) (meaning (+ t (r 'dt)) (r 'e) r k)))
   ))
 
 ; evaluate periodically
@@ -69,14 +65,14 @@
   ))
 
 (define con-and
-  (delta (e r k t)
+  (delta (t e r k)
     (meaning-and t '1 r
                  t '2 r
                  (lambda (a b) (k (cons a b)))
     )))
 
 (define con-or
-  (delta (e r k t)
+  (delta (t e r k)
     (meaning-or t '1 r
                 t '2 r
                 k
@@ -84,7 +80,7 @@
 
 (define apply-until?
   (lambda (tf f v)
-    ((delta (_ r k ti)
+    ((delta (ti _ r k)
       (meaning-or (r 'tf) ''()          r
                   ti      '(list (f v)) r
                   k
@@ -108,7 +104,7 @@
 
 ; example
 (time)
-(time-eval (apply sum (int 1 100)))
+(time-eval (apply + (int 1 100)))
 (eval-at (+ (time) 3) (list 1 2 3))
 (eval-after-block 3 (list 1 2 3))
 (eval-after-nonblock 3 (println (list 1 2 3)))
