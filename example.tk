@@ -10,6 +10,7 @@
          (meaning t e2 (extend r x v) k)))
          ))
 
+; interval [a, b]
 (define int
   (lambda (a b)
     (if (> a b) '() (cons a (int (+ a 1) b)))
@@ -21,28 +22,30 @@
 
 ; evaluate e, then return the result and its execution time
 (define time-eval
-  (delta (t1 (e) r k)
-         (meaning t1 e r (lambda (v)
-         (k (cons v (- ((r 'time)) t1)))))
+  (delta (t0 (e) r k)
+         (meaning t0 e r (lambda (v)
+         (k (cons v (- ((r 'time)) t0)))))
          ))
 
+; wait dt [sec]
 (define wait
-  (lambda (dt)
-    ((delta (t e r k) (meaning (+ t (r 'dt)) ''() r k)))
-  ))
+  (delta (t (dt) r k)
+         (meaning t        dt    r (lambda (dt)
+         (meaning (+ t dt) ''()  r k)))
+         ))
 
 ; evaluate the expression at specified time
 (define eval-at
-  (delta (t0 (t1 e) r k)
-         (meaning t0 t1 r (lambda (t1)
-         (meaning t1 e  r k)))
+  (delta (t0 (t e) r k)
+         (meaning t0 t r (lambda (t)
+         (meaning t  e r k)))
          ))
 
 ; evaluate the expression after specified time
 (define eval-after-block
   (delta (t (dt e) r k)
          (meaning t        dt r (lambda (dt)
-         (meaning (+ t dt)  e r k)))
+         (meaning (+ t dt) e  r k)))
          ))
 
 (define eval-after-nonblock
@@ -61,7 +64,7 @@
 ; evaluate periodically
 (define eval-per
   (lambda (dt e)
-    ((lambda (_) (eval-per dt e)) (eval-after dt e))
+    (let (_ (eval-after dt e)) (eval-per dt e))
   ))
 
 (define con-and
