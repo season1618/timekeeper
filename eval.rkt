@@ -3,6 +3,7 @@
 (provide tk-eval
          tk-eval*
          tk-apply
+         tk-fix
          scheme-to-blond
          extend
          extend*
@@ -38,6 +39,10 @@
     [(cons 'cont f) (tk-eval (car a) r f m)] ; jumpy
     [else           (f a r k m)]
     ))
+
+(define (tk-fix F)
+  (letrec ([f (lambda (a r k m) (F (list (wrap-quote f)) r (lambda (f m) (f a r k m)) m))])
+          f))
 
 (define (quote_ a r k m)
   (k (car a) m))
@@ -100,8 +105,6 @@
              (tk-apply k (list (wrap-quote (thread-wait th))) R K M)
              ) M)
         )))
-
-(define (wrap-quote v) `(quote ,v))
 
 (define (apply_ e* r k m)
   (tk-eval (car e*) r (lambda (f m)

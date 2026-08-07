@@ -3,11 +3,6 @@
 (require "util.rkt")
 (require "eval.rkt")
 
-(define (Z F)
-  `((lambda (g) (,F (lambda x (apply (g g) x))))
-     (lambda (g) (,F (lambda x (apply (g g) x)))))
-  )
-
 (define (repl-env-cont level)
   (define repl-env init-env)
 
@@ -16,8 +11,8 @@
       (printf "~a-~a: ~a\n" level iter v)
       (printf "~a-~a> " level (+ iter 1))
       (match (read)
-        [`(define ,x ,e) (tk-eval (Z `(lambda (,x) ,e)) env (lambda (v m)
-                         ((repl-cont (extend env x v) (+ iter 1)) x m)) m)]
+        [`(define ,x ,e) (tk-eval `(lambda (,x) ,e) env (lambda (F m)
+                         ((repl-cont (extend env x (tk-fix F)) (+ iter 1)) x m)) m)]
         [e               (tk-eval e env (repl-cont env (+ iter 1)) m)]
         )))
 
