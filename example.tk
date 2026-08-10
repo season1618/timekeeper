@@ -49,7 +49,7 @@
          ))
 
 (define eval-after-nonblock
-  (delta ((dt e) r k t)
+  (delta (t (dt e) r k)
          (meaning t dt r (lambda (dt)
          (par (meaning t        ''() r k)
               (meaning (+ t dt) e    r id)
@@ -80,6 +80,33 @@
                 t '2 r
                 k
     )))
+
+(define eval-concur
+  (delta (t (e1 e2 f) r k)
+    (meaning     t f  r (lambda (f)
+    (meaning-and t e1 r
+                 t e2 r (lambda (v1 v2) (k (f v1 v2))))
+                 ))
+  ))
+
+(eval-concur (+ 1 2) (+ 3 4) +)
+
+(define eval-until?
+  (delta (t0 (t e) r k)
+    (meaning t0 t r (lambda (t)
+    (meaning-or t ''() r
+                t0 e   r k)))
+  ))
+
+(define eval-within?
+  (delta (t (dt e) r k)
+    (meaning t dt r (lambda (dt)
+    (meaning-or (+ t dt) ''() r
+                t        e    r k)))
+  ))
+
+(eval-until? (+ (time) 1) (apply + (int 1 1000)))
+(eval-within? 1 (apply + (int 1 1000)))
 
 (define apply-until?
   (lambda (tf f v)
