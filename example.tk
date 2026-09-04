@@ -10,6 +10,12 @@
          (meaning t e2 (extend* r x v) k)))
          ))
 
+(define do
+  (delta (t (e1 e2) r k)
+    (meaning t e1 r (lambda (_)
+    (meaning t e2 r k)))
+    ))
+
 ; interval [a, b]
 (define int
   (lambda (a b)
@@ -82,7 +88,7 @@
 
 (define exec-per
   (lambda (dt f)
-    (let (_ (f)) (exec-after dt (lambda () (exec-per dt f))))
+    (do (f) (exec-after dt (lambda () (exec-per dt f))))
   ))
 
 ; f : s -> (s a)
