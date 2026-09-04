@@ -7,7 +7,7 @@
 (define let
   (delta (t ((x e1) e2) r k)
          (meaning t e1 r (lambda (v)
-         (meaning t e2 (extend r x v) k)))
+         (meaning t e2 (extend* r x v) k)))
          ))
 
 ; interval [a, b]
