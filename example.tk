@@ -61,11 +61,31 @@
     ((delta (t _ r k) (meaning (+ t (r 'dt)) (r 'e) r k)))
   ))
 
+(define apply-after
+  (lambda (dt f a)
+    ((delta (t _ r k) (meaning (+ t (r 'dt)) '(apply f a) r k)))
+  ))
+
+(define exec-after
+  (lambda (dt f)
+    ((delta (t _ r k) (meaning (+ t (r 'dt)) '(f) r k)))
+  ))
+
+; (apply-after 1 (lambda (n) (+ n 1)) '(3))
+; (exec-after 1 (lambda () 3))
+
 ; evaluate periodically
 (define eval-per
   (lambda (dt e)
     (let (_ (eval-after dt e)) (eval-per dt e))
   ))
+
+(define exec-per
+  (lambda (dt f)
+    (let (_ (f)) (exec-after dt (lambda () (exec-per dt f))))
+  ))
+
+; (exec-per 1 (lambda () (println 'tick)))
 
 (define con-and
   (delta (t e r k)
