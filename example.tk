@@ -91,15 +91,15 @@
     (do (f) (exec-after dt (lambda () (exec-per dt f))))
   ))
 
-; f : s -> (s a)
-(define unfold-per
+; f : s -> s
+(define nest-per
   (lambda (dt f s)
-    (let ((s a) (f s))
-         (exec-after dt (lambda () (unfold-per dt f s)))
+    (let (s (f s))
+         (exec-after dt (lambda () (nest-per dt f s)))
     )))
 
 ; (exec-per 1 (lambda () (println 'tick)))
-; (unfold-per 1 (lambda (n) (list (+ n 1) (println n))) 0)
+; (nest-per 1 (lambda (n) (do (println n) (+ n 1))) 0)
 
 (define con-and
   (delta (t e r k)
