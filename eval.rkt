@@ -87,11 +87,14 @@
 
 (define (meaning-and e* R K M)
   (match-let ([(list t1 e1 r1 t2 e2 r2 k) e*])
-        (let ([th1 (thread (lambda () (meaning (list t1 e1 r1 'id) R (lambda (x m) x) M)) #:keep 'results)]
-              [th2 (thread (lambda () (meaning (list t2 e2 r2 'id) R (lambda (x m) x) M)) #:keep 'results)])
-             (tk-eval k R (lambda (k M)
-             (tk-apply k (list (wrap-quote (thread-wait th1)) (wrap-quote (thread-wait th2))) R K M)
-             ) M)
+        (let ([ch1 (make-channel)] [ch2 (make-channel)])
+             (thread (lambda () (meaning (list t1 e1 r1 (list 'quote (scheme-to-blond (lambda (x) (channel-put ch1 x))))) R (lambda (x m) x) M)) #:pool 'own)
+             (thread (lambda () (meaning (list t2 e2 r2 (list 'quote (scheme-to-blond (lambda (x) (channel-put ch2 x))))) R (lambda (x m) x) M)) #:pool 'own)
+             (thread-wait (thread (lambda ()
+              (tk-eval k R (lambda (k M)
+              (tk-apply k (list (wrap-quote ch1) (wrap-quote ch2)) R K M)
+              ) M)
+             ) #:pool 'own))
         )))
 
 (define (meaning-or e* R K M)
@@ -186,6 +189,7 @@
         (cons 'extend  extend-reified )
         (cons 'extend* extend-reified*)
         (cons 'id      id)
+        (cons 'get     channel-get)
         ))
 
 (define blond-fun-table

@@ -56,11 +56,10 @@
 
 (define eval-after-nonblock
   (delta (t (dt e) r k)
-         (meaning t dt r (lambda (dt)
-         (par (meaning t        ''() r k)
-              (meaning (+ t dt) e    r id)
-              )))
-         ))
+         (meaning     t        dt   r (lambda (dt)
+         (meaning-and t        ''() r
+                      (+ t dt) e    r (lambda (x _) (k (get x)))
+         )))))
 
 (define eval-after
   (lambda (dt e)
@@ -105,7 +104,7 @@
   (delta (t e r k)
     (meaning-and t '1 r
                  t '2 r
-                 (lambda (a b) (k (cons a b)))
+                 (lambda (a b) (k (cons (get a) (get b))))
     )))
 
 (define con-or
@@ -119,7 +118,7 @@
   (delta (t (e1 e2 f) r k)
     (meaning     t f  r (lambda (f)
     (meaning-and t e1 r
-                 t e2 r (lambda (v1 v2) (k (f v1 v2))))
+                 t e2 r (lambda (v1 v2) (k (f (get v1) (get v2)))))
                  ))
   ))
 
