@@ -100,6 +100,18 @@
 ; (exec-per 1 (lambda () (println 'tick)))
 ; (nest-per 1 (lambda (n) (do (println n) (+ n 1))) 0)
 
+(define clock/k
+  (lambda (n k)
+    (do (println (k n)) (exec-after 1 (lambda () (clock/k (+ n 1) k))))
+  ))
+
+(define clock
+  (delta (t e r k)
+    ((r 'clock/k) 0 k)
+  ))
+
+; ((delta (t e r k) (meaning t '(* 2 (clock)) r id)))
+
 (define con-and
   (delta (t e r k)
     (meaning-and t '1 r

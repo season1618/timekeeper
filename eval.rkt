@@ -36,7 +36,7 @@
   (match f
     [(cons 'env  f) (tk-eval (car a) r (lambda (x m)
                     (tk-eval x f k m)) m)]
-    [(cons 'cont f) (tk-eval (car a) r f m)] ; jumpy
+    [(cons 'cont f) (tk-eval (car a) r (lambda (x m) (k (f x m) m)) m)] ; multi-shot
     [else           (f a r k m)]
     ))
 
