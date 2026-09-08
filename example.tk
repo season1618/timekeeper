@@ -101,20 +101,22 @@
 ; (nest-per 1 (lambda (n) (do (println n) (+ n 1))) 0)
 
 (define clock/k
-  (lambda (n k)
-    (do (k n) (exec-after 1 (lambda () (clock/k (+ n 1) k))))
+  (lambda (T n k)
+    (do (k n) (exec-after T (lambda () (clock/k T (+ n 1) k))))
   ))
 
 (define clock
-  (delta (t e r k)
-    ((r 'clock/k) 0 k)
+  (delta (t (T) r k)
+    (meaning t T r (lambda (T)
+    ((r 'clock/k) T 0 k)
+    ))
   ))
 
 (define eval-with-id
   (delta (t (e) r k) (meaning t e r id))
 )
 
-; (eval-with-id (println (+ (* 2 (clock)) 1)))
+; (eval-with-id (println (+ (* 2 (clock 1)) 1)))
 
 (define con-and
   (delta (t e r k)
