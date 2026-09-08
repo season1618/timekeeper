@@ -102,7 +102,7 @@
 
 (define clock/k
   (lambda (n k)
-    (do (println (k n)) (exec-after 1 (lambda () (clock/k (+ n 1) k))))
+    (do (k n) (exec-after 1 (lambda () (clock/k (+ n 1) k))))
   ))
 
 (define clock
@@ -110,7 +110,11 @@
     ((r 'clock/k) 0 k)
   ))
 
-; ((delta (t e r k) (meaning t '(* 2 (clock)) r id)))
+(define eval-with-id
+  (delta (t (e) r k) (meaning t e r id))
+)
+
+; (eval-with-id (println (+ (* 2 (clock)) 1)))
 
 (define con-and
   (delta (t e r k)
