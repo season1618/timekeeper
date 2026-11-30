@@ -5,7 +5,9 @@
 
 (define (exec env in)
   (match (read in)
-    [(? eof-object?) (void)]
+    [(? eof-object?) env]
+    [`(import ,path) (let ([env (exec env (open-input-file path))])
+                          (exec env in))]
     [`(define ,x ,e) (let ([v (tk-eval `(lambda (,x) ,e) env (lambda (F m) (tk-fix F)) init-mcont)])
                           (exec (extend env x v) in))]
     [e               (begin (printf "> ~a\n" e)
@@ -21,6 +23,7 @@
       (printf "~a-~a: ~a\n" level iter v)
       (printf "~a-~a> " level (+ iter 1))
       (match (read)
+        [`(import ,path) (repl-cont (exec env (open-input-file path)) (+ iter 1))]
         [`(define ,x ,e) (tk-eval `(lambda (,x) ,e) env (lambda (F m)
                          ((repl-cont (extend env x (tk-fix F)) (+ iter 1)) x m)) m)]
         [e               (tk-eval e env (repl-cont env (+ iter 1)) m)]
