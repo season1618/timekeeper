@@ -1,0 +1,12 @@
+(import "example/util.tk")
+
+(time)
+
+(time-eval (apply + (int 1 100)))
+
+(eval-at (+ (time) 3) (list 1 2 3))
+
+(eval-after-block 3 (list 1 2 3))
+(eval-after-nonblock 3 (println (list 1 2 3)))
+
+(eval-per 1 '(println "tick"))

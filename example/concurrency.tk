@@ -1,0 +1,66 @@
+(import "example/util.tk")
+
+(define con-and
+  (delta (t e r k)
+    (meaning-and t '1 r
+                 t '2 r
+                 (lambda (a b) (k (cons (get a) (get b))))
+    )))
+
+(define con-or
+  (delta (t e r k)
+    (meaning-or t '1 r
+                t '2 r
+                k
+    )))
+
+(define eval-concur
+  (delta (t (e1 e2 f) r k)
+    (meaning     t f  r (lambda (f)
+    (meaning-and t e1 r
+                 t e2 r (lambda (v1 v2) (k (f (get v1) (get v2)))))
+                 ))
+  ))
+
+(eval-concur (+ 1 2) (+ 3 4) +)
+
+(define eval-until?
+  (delta (t0 (t e) r k)
+    (meaning t0 t r (lambda (t)
+    (meaning-or t ''() r
+                t0 e   r k)))
+  ))
+
+(define eval-within?
+  (delta (t (dt e) r k)
+    (meaning t dt r (lambda (dt)
+    (meaning-or (+ t dt) ''() r
+                t        e    r k)))
+  ))
+
+(eval-until? (+ (time) 1) (apply + (int 1 1000)))
+(eval-within? 1 (apply + (int 1 1000)))
+
+(define apply-until?
+  (lambda (tf f v)
+    ((delta (ti _ r k)
+      (meaning-or (r 'tf) ''()          r
+                  ti      '(list (f v)) r
+                  k
+      )))
+  ))
+
+(define apply-until*
+  (lambda (tf f v0)
+    (let (v1 (apply-until? tf f v0))
+    (let (_  (println v0))
+         (if (null? v1) v0 (apply-until* tf f (car v1))))
+    )
+  ))
+
+(define apply-within*
+  (lambda (dt f v0) (apply-until* (+ (time) dt) f v0)))
+
+(apply-within* 1 (lambda (x) (+ x 1)) 0)
+
+(apply-within* 1 (lambda (x) (+ (/ x 2) (/ 1 x))) 2.0)

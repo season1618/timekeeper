@@ -1,0 +1,15 @@
+(import "example/util.tk")
+
+(define clock/k
+  (lambda (T n k)
+    (do (k n) (exec-after T (lambda () (clock/k T (+ n 1) k))))
+  ))
+
+(define clock
+  (delta (t (T) r k)
+    (meaning t T r (lambda (T)
+    ((r 'clock/k) T 0 k)
+    ))
+  ))
+
+(println (+ (* 2 (clock 1)) 1))
