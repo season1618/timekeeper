@@ -116,7 +116,7 @@
   (delta (t (e) r k) (meaning t e r id))
 )
 
-; (eval-with-id (println (+ (* 2 (clock 1)) 1)))
+(println (+ (* 2 (clock 1)) 1))
 
 (define con-and
   (delta (t e r k)
