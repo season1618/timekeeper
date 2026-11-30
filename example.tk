@@ -112,10 +112,6 @@
     ))
   ))
 
-(define eval-with-id
-  (delta (t (e) r k) (meaning t e r id))
-)
-
 (println (+ (* 2 (clock 1)) 1))
 
 (define con-and

@@ -4,7 +4,7 @@
          tk-eval*
          tk-apply
          tk-fix
-         scheme-to-blond
+         scheme-to-tk
          extend
          extend*
          id
@@ -88,8 +88,8 @@
 (define (meaning-and e* R K M)
   (match-let ([(list t1 e1 r1 t2 e2 r2 k) e*])
         (let ([ch1 (make-channel)] [ch2 (make-channel)])
-             (thread (lambda () (meaning (list t1 e1 r1 (list 'quote (scheme-to-blond (lambda (x) (channel-put ch1 x))))) R (lambda (x m) x) M)) #:pool 'own)
-             (thread (lambda () (meaning (list t2 e2 r2 (list 'quote (scheme-to-blond (lambda (x) (channel-put ch2 x))))) R (lambda (x m) x) M)) #:pool 'own)
+             (thread (lambda () (meaning (list t1 e1 r1 (list 'quote (scheme-to-tk (lambda (x) (channel-put ch1 x))))) R (lambda (x m) x) M)) #:pool 'own)
+             (thread (lambda () (meaning (list t2 e2 r2 (list 'quote (scheme-to-tk (lambda (x) (channel-put ch2 x))))) R (lambda (x m) x) M)) #:pool 'own)
              (thread-wait (thread (lambda ()
               (tk-eval k R (lambda (k M)
               (tk-apply k (list (wrap-quote ch1) (wrap-quote ch2)) R K M)
@@ -159,7 +159,7 @@
 
 (define id (lambda (x) x))
 
-(define (scheme-to-blond f)
+(define (scheme-to-tk f)
   (lambda (e* r k m) (tk-eval* e* r (lambda (v* m) (k (apply f v*) m)) m)))
 
 (define scheme-fun-table
@@ -192,7 +192,7 @@
         (cons 'get     channel-get)
         ))
 
-(define blond-fun-table
+(define tk-fun-table
   (append
    (list (cons 'quote quote_)
          (cons 'lambda lambda_)
@@ -204,10 +204,10 @@
          (cons 'apply apply_)
          (cons 'par par)
          )
-   (map (lambda (x) (cons (car x) (scheme-to-blond (cdr x)))) scheme-fun-table)
+   (map (lambda (x) (cons (car x) (scheme-to-tk (cdr x)))) scheme-fun-table)
    ))
 
-(define init-env (make-env blond-fun-table))
+(define init-env (make-env tk-fun-table))
 
 (define init-cont (lambda (x m) x))
 (define init-mcont (s-cons (cons init-env init-cont) init-mcont))
