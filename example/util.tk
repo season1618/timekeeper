@@ -22,9 +22,14 @@
     (if (> a b) '() (cons a (int (+ a 1) b)))
   ))
 
+(define exit
+  (lambda (x)
+    ((delta (_ _ r _) (r 'x)))
+  ))
+
 ; current time [sec]
 (define time
-  (delta (t e r k) (k t)))
+  (delta (t e r k) (meaning t t r k)))
 
 ; evaluate e, then return the result and its execution time
 (define time-eval
