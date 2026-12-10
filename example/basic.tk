@@ -1,6 +1,7 @@
 (import "example/util.tk")
 
 (time)
+(sync (+ (time) 3))
 
 (time-eval (apply + (int 1 100)))
 

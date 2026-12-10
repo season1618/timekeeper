@@ -31,6 +31,12 @@
 (define time
   (delta (t e r k) (meaning t t r k)))
 
+; synchronize time
+(define sync
+  (lambda (t)
+    ((delta (_ _ r k) (meaning (r 't) ''() r k)))
+  ))
+
 ; evaluate e, then return the result and its execution time
 (define time-eval
   (delta (t0 (e) r k)
