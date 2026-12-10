@@ -27,6 +27,11 @@
     ((delta (_ _ r _) (r 'x)))
   ))
 
+(define let-cont
+  (delta (t (x e) r k)
+    (meaning t e (extend r x k) k)
+  ))
+
 ; current time [sec]
 (define time
   (delta (t e r k) (meaning t t r k)))
