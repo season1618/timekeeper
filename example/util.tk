@@ -29,7 +29,7 @@
 
 (define let-cont
   (delta (t (x e) r k)
-    (meaning t e (extend r x k) k)
+    (meaning t e (extend r x k) id)
   ))
 
 ; current time [sec]
