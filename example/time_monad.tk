@@ -1,0 +1,19 @@
+(import "example/util.tk")
+
+(define return (lambda (x) (cons (time) x)))
+(define bind (lambda ((t . x) k) (do (sync t) (k x))))
+
+(define reify return)
+(define reflect
+  (lambda (m) 
+    ((delta (t _ r k)
+      ((r 'bind) (r 'm) (lambda (x) (meaning t x r k)))
+    ))
+  ))
+
+(reify
+  (let [x (reflect (cons 1 10))]
+  (let [y (reflect (cons 2 20))]
+    (+ x y)
+  ))
+)
