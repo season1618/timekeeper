@@ -5,10 +5,8 @@
 
 (define reify return)
 (define reflect
-  (lambda (m) 
-    ((delta (t _ r k)
-      ((r 'bind) (r 'm) (lambda (x) (meaning t x r k)))
-    ))
+  (lambda (m)
+    (let-cont k (bind m k))
   ))
 
 (reify
