@@ -115,11 +115,6 @@
   (tk-apply f (map wrap-quote v*) r k m)) m)) m)
   )
 
-(define (par e* r k m)
-  (for ([e e*])
-    (thread (lambda () (tk-eval e r k m))))
-  )
-
 ; reify
 (define (exp-up* e*) (map exp-up e*))
 (define (exp-up  e) e)
@@ -202,7 +197,6 @@
          (cons 'meaning-and meaning-and)
          (cons 'meaning-or  meaning-or )
          (cons 'apply apply_)
-         (cons 'par par)
          )
    (map (lambda (x) (cons (car x) (scheme-to-tk (cdr x)))) scheme-fun-table)
    ))
