@@ -27,6 +27,11 @@
     ((delta (_ _ r _) (r 'x)))
   ))
 
+(define let-env
+  (delta (t (x e) r k)
+    (meaning t e (extend r x r) k)
+  ))
+
 (define let-cont
   (delta (t (x e) r k)
     (meaning t e (extend r x k) id)
