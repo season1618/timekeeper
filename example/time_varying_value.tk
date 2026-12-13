@@ -6,10 +6,8 @@
   ))
 
 (define clock
-  (delta (t (T) r k)
-    (meaning t T r (lambda (T)
-    ((r 'clock/k) T 0 k)
-    ))
+  (lambda (T)
+    (let-cont k (clock/k T 0 k))
   ))
 
 (println (+ (* 2 (clock 1)) 1))
