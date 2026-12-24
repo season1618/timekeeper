@@ -10,4 +10,4 @@
     (let-cont k (clock/k T 0 k))
   ))
 
-(println (+ (* 2 (clock 1)) 1))
+(reset (println (+ (* 2 (clock 1)) 1)))

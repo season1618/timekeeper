@@ -36,7 +36,7 @@
   (match f
     [(cons 'env  f) (tk-eval (car a) r (lambda (x m)
                     (tk-eval x f k m)) m)]
-    [(cons 'cont f) (tk-eval (car a) r (lambda (x m) (k (f x m) m)) m)]
+    [(cons 'cont f) (tk-eval (car a) r f (s-cons (cons r k) m))]
     [else           (f a r k m)]
     ))
 
@@ -119,7 +119,7 @@
 (define (exp-up* e*) (map exp-up e*))
 (define (exp-up  e) e)
 (define (env-up  r) (cons 'env  r))
-(define (cont-up k) (cons 'cont k)) ; jumpy
+(define (cont-up k) (cons 'cont k))
 
 ; reflect
 (define (exp-down* e*) (map exp-down e*))
@@ -153,6 +153,22 @@
   (lambda (x) (env x table)))
 
 (define id (lambda (x) x))
+
+; (define id (lambda (e* r k m) (tk-eval* e* r (lambda (v* m) (k (car v*) m)) m)))
+; (define id-cont
+;   (lambda (e* r k m)
+;     (tk-eval* e* r (lambda (v* m)
+;     (match-let ([(cons r1 k1) (s-car m)] [m1 (s-cdr m)])
+;       (tk-eval (wrap-quote (car v*)) r1 k1 m1)
+;     )) m)
+;   ))
+
+(define id-cont
+  (lambda (x m)
+    (match-let ([(cons r1 k1) (s-car m)] [m1 (s-cdr m)])
+      (tk-eval (wrap-quote x) r1 k1 m1)
+    ))
+  )
 
 (define (scheme-to-tk f)
   (lambda (e* r k m) (tk-eval* e* r (lambda (v* m) (k (apply f v*) m)) m)))
@@ -197,6 +213,7 @@
          (cons 'meaning-and meaning-and)
          (cons 'meaning-or  meaning-or )
          (cons 'apply apply_)
+         (cons 'id-cont (cons 'cont id-cont))
          )
    (map (lambda (x) (cons (car x) (scheme-to-tk (cdr x)))) scheme-fun-table)
    ))
