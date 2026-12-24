@@ -1,7 +1,7 @@
 (import "example/util.tk")
 
 (let-env r
-  (+ 100 (meaning 1 '(* 2 (let-cont k (+ (k 1) (k 2)))) (extend r 'let-cont let-cont) id-cont))
+  (+ 100 (meaning 1 '(* 2 (let-cont k (+ (k 1) (k 2)))) (extend r 'let-cont let-cont) id))
 )
 
 (+ 100 (reset (* 2 (let-cont k (+ (k 1) (k 2))))))

@@ -34,12 +34,12 @@
 
 (define let-cont
   (delta (t (x e) r k)
-    (meaning t e (extend r x k) id-cont)
+    (meaning t e (extend r x k) id)
   ))
 
 (define reset
   (delta (t (e) r k)
-    (k (meaning t e r id-cont))
+    (k (meaning t e r id))
   ))
 
 ; current time [sec]

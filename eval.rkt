@@ -125,7 +125,14 @@
 (define (exp-down* e*) (map exp-down e*))
 (define (exp-down  e) e)
 (define (env-down  r) (cdr r))
-(define (cont-down k) (if (procedure? k) (lambda (v m) (k (list `(quote ,v)) init-env init-cont m)) (cdr k)))
+(define (cont-down k)
+  (if (procedure? k)
+      (lambda (v m)
+        (match-let ([(cons r1 k1) (s-car m)] [m1 (s-cdr m)])
+          (k (list `(quote ,v)) r1 k1 m1)
+          ))
+      (cdr k)
+      ))
 
 ; r[x -> v]
 (define (extend r x v)
@@ -153,22 +160,6 @@
   (lambda (x) (env x table)))
 
 (define id (lambda (x) x))
-
-; (define id (lambda (e* r k m) (tk-eval* e* r (lambda (v* m) (k (car v*) m)) m)))
-; (define id-cont
-;   (lambda (e* r k m)
-;     (tk-eval* e* r (lambda (v* m)
-;     (match-let ([(cons r1 k1) (s-car m)] [m1 (s-cdr m)])
-;       (tk-eval (wrap-quote (car v*)) r1 k1 m1)
-;     )) m)
-;   ))
-
-(define id-cont
-  (lambda (x m)
-    (match-let ([(cons r1 k1) (s-car m)] [m1 (s-cdr m)])
-      (tk-eval (wrap-quote x) r1 k1 m1)
-    ))
-  )
 
 (define (scheme-to-tk f)
   (lambda (e* r k m) (tk-eval* e* r (lambda (v* m) (k (apply f v*) m)) m)))
@@ -213,7 +204,6 @@
          (cons 'meaning-and meaning-and)
          (cons 'meaning-or  meaning-or )
          (cons 'apply apply_)
-         (cons 'id-cont (cons 'cont id-cont))
          )
    (map (lambda (x) (cons (car x) (scheme-to-tk (cdr x)))) scheme-fun-table)
    ))
