@@ -3,15 +3,17 @@
 (require "util.rkt")
 (require "eval.rkt")
 
+(define exec-mcont (s-cons (cons init-env abort) exec-mcont))
+
 (define (exec env in)
   (match (read in)
     [(? eof-object?) env]
     [`(import ,path) (let ([env (exec env (open-input-file path))])
                           (exec env in))]
-    [`(define ,x ,e) (let ([v (tk-eval `(lambda (,x) ,e) env (lambda (F m) (tk-fix F)) init-mcont)])
+    [`(define ,x ,e) (let ([v (tk-eval `(lambda (,x) ,e) env (lambda (F m) (tk-fix F)) exec-mcont)])
                           (exec (extend env x v) in))]
     [e               (begin (printf "> ~a\n" e)
-                            (printf "~a\n" (tk-eval e env init-cont init-mcont))
+                            (printf "~a\n" (tk-eval e env abort exec-mcont))
                             (exec env in))]
     ))
 

@@ -4,8 +4,8 @@
 (require "eval.rkt")
 
 (define r0 init-env)
-(define k0 init-cont)
-(define m0 init-mcont)
+(define k0 abort)
+(define m0 (s-cons (cons init-env abort) m0))
 
 ; constant
 'constant
