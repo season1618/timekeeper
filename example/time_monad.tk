@@ -1,5 +1,6 @@
 (import "example/util.tk")
 
+; time monad
 (define return (lambda (x) (cons (time) x)))
 (define bind (lambda ((t . x) k) (do (sync t) (k x))))
 
@@ -15,3 +16,47 @@
     (+ x y)
   ))
 )
+
+; timestamp monad
+; Aaron+. 2014. Temporal Semantics for a Live Coding Language.
+(define return (lambda (x) (lambda (t) (cons t x))))
+(define bind (lambda (m k)
+  (lambda (t0)
+    (let [(t1 . x) (m t0)] ((k x) t1))
+  )))
+(define eval-timestamp (lambda (m) (m (time))))
+
+(define get (lambda () (lambda (t) (cons t t))))
+(define put (lambda (t) (lambda (_) (cons t '()))))
+
+(define reify
+  (delta (t (e) r k)
+    (meaning t (list 'reset (list 'return e)) r k)
+  ))
+(define reflect
+  (lambda (m)
+    (let-cont k (bind m k))
+  ))
+
+(define elapsed
+  (lambda ()
+    (let [t0 (reflect (get))]
+    (let [t (time)]
+      (do (reflect (put t))
+          (- t t0))
+    ))
+  ))
+(define sleep
+  (lambda (dt)
+    (let [t0 (reflect (get))]
+    (let [t (+ t0 dt)]
+      (do (reflect (put t))
+          (sync t)
+          t)
+    ))
+  ))
+
+(eval-timestamp (reify
+  (do (sleep 1)
+      (elapsed))
+))
